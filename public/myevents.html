@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Events</title>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html">Public Events</a> |
+      <a href="myevents.html">My Events</a> |
+      <a href="login.html">Login</a> |
+      <a href="register.html">Register</a>
+    </nav>
+    <hr />
+
+    <h1>My Events</h1>
+    <ul id="my-events-list"></ul>
+
+    <script>
+      async function loadMyEvents() {
+        const userId = +sessionStorage.getItem("userId");
+
+        if (!userId) {
+          alert("Please log in first!");
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/myevents?userId=${userId}`);
+          if (!res.ok) throw new Error(await res.text());
+
+          const events = await res.json();
+          const list = document.getElementById("my-events-list");
+          list.innerHTML = "";
+
+          events.forEach((e) => {
+            const li = document.createElement("li");
+            li.textContent = `${e.name} - ${e.date} at ${e.location}`;
+            list.appendChild(li);
+          });
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }
+
+      loadMyEvents();
+    </script>
+  </body>
+</html>

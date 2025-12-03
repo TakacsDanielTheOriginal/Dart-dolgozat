@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Public Events</title>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html">Public Events</a> |
+      <a href="myevents.html">My Events</a> | <a href="login.html">Login</a> |
+      <a href="register.html">Register</a>
+    </nav>
+    <hr />
+
+    <h1>Public Events</h1>
+    <ul id="events-list"></ul>
+
+    <script>
+      async function loadEvents() {
+        const res = await fetch("/api/events");
+        const events = await res.json();
+        const list = document.getElementById("events-list");
+        list.innerHTML = "";
+        events.forEach((e) => {
+          const li = document.createElement("li");
+          li.textContent = `${e.name} - ${e.date} at ${e.location}`;
+
+          const btn = document.createElement("button");
+          btn.textContent = "Register";
+
+          btn.onclick = async () => {
+            const loggedInUserId = +sessionStorage.getItem("userId");
+
+            if (!loggedInUserId) {
+              return alert("Please log in first!");
+            }
+
+            try {
+              const res = await fetch(`/api/events/${e.id}/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userId: loggedInUserId }),
+              });
+
+              if (res.ok) alert("Registered!");
+              else {
+                const err = await res.text();
+                alert("Error: " + err);
+              }
+            } catch (err) {
+              alert("Error: " + err.message);
+            }
+          };
+
+          const btn2 = document.createElement("button");
+          btn2.textContent = "Delete";
+
+          btn2.onclick= async () => {
+            try{
+              const res = await fetch(`/api/events/${e.id}`, {
+                method: "DELETE",
+              });
+
+              if(res.ok){
+                alert("Event deleted!")
+                loadEvents()
+              }
+              else{
+                const err = await res.text();
+                alert("Error: " + err)
+              }
+            }catch(err){
+              alert("Error: " + err.message)
+            }
+          }
+
+          li.appendChild(btn);
+          li.appendChild(btn2)
+          list.appendChild(li);
+        });
+      }
+
+      loadEvents();
+    </script>
+  </body>
+</html>

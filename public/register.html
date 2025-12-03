@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register</title>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html">Public Events</a> |
+      <a href="myevents.html">My Events</a> | 
+      <a href="login.html">Login</a> |
+      <a href="register.html">Register</a>
+    </nav>
+    <hr />
+
+    <h1>Register</h1>
+    <form id="register-form">
+      <span>Email:</span>
+      <input type="email" id="email" />
+      <br />
+      <span>Password:</span>
+      <input type="password" id="password" />
+      <br />
+      <button type="submit">Register</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+      const form = document.getElementById("register-form");
+      const message = document.getElementById("message");
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        try {
+          const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            sessionStorage.setItem("userId", data.userId);
+            message.style.color = "green";
+            message.textContent =
+              "Registration successful! You are now logged in.";
+          } else {
+            const text = await res.text();
+            message.style.color = "red";
+            message.textContent = "Registration failed! " + text;
+          }
+        } catch (err) {
+          message.style.color = "red";
+          message.textContent = "Error: " + err.message;
+        }
+      };
+    </script>
+  </body>
+</html>
